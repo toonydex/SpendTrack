@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Spent Track</title>
+  <meta name="description" content="Track your expenses — colorful, fast, offline-ready" />
+  <meta name="theme-color" content="#7c3aed" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SpentTrack" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-mark">₹</div>
+        <span class="logo-text">SpentTrack</span>
+      </div>
+      <div class="month-nav">
+        <button class="nav-btn" id="prevMonth" aria-label="Previous month">&#8249;</button>
+        <span class="month-pill" id="monthLabel"></span>
+        <button class="nav-btn" id="nextMonth" aria-label="Next month">&#8250;</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main" id="mainHome">
+
+    <!-- METRICS -->
+    <section class="metrics-grid" id="metrics" aria-label="Summary"></section>
+
+    <!-- CHARTS -->
+    <section class="charts-row">
+      <div class="glass-card">
+        <h2 class="card-title">By Category</h2>
+        <div class="legend-wrap" id="legend"></div>
+        <div style="position:relative;height:160px">
+          <canvas id="donutChart" aria-label="Spending by category"></canvas>
+        </div>
+      </div>
+      <div class="glass-card">
+        <h2 class="card-title">6-Month Trend</h2>
+        <div style="position:relative;height:190px">
+          <canvas id="trendChart" aria-label="Monthly spending trend"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUDGET -->
+    <section class="glass-card" id="budgetSection">
+      <div class="row-between">
+        <h2 class="card-title" style="margin-bottom:0">Budget Limits</h2>
+        <button class="pill-btn" id="editBudgetBtn">✏️ Edit</button>
+      </div>
+      <div id="budgetBars" style="margin-top:14px"></div>
+      <div id="budgetEditArea" class="hidden" style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px"></div>
+    </section>
+
+    <!-- TRANSACTIONS -->
+    <section class="glass-card">
+      <div class="row-between" style="margin-bottom:14px">
+        <h2 class="card-title" style="margin-bottom:0">Transactions</h2>
+        <div class="filter-row" id="filterRow"></div>
+      </div>
+      <div id="expenseList"></div>
+    </section>
+
+  </main>
+
+  <!-- ADD/EDIT FORM SHEET -->
+  <div class="sheet-backdrop hidden" id="sheetBackdrop"></div>
+  <div class="form-sheet hidden" id="formSheet" role="dialog" aria-modal="true" aria-label="Add or edit expense">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="formTitle">Add Expense</h2>
+
+    <div class="field">
+      <label class="field-label" for="fDesc">Description</label>
+      <input id="fDesc" type="text" placeholder="e.g. Lunch at café" autocomplete="off" />
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label" for="fAmt">Amount (₹)</label>
+        <input id="fAmt" type="number" min="0" step="1" placeholder="0" inputmode="decimal" />
+      </div>
+      <div class="field">
+        <label class="field-label" for="fDate">Date</label>
+        <input id="fDate" type="date" />
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label" for="fCat">Category</label>
+        <select id="fCat">
+          <option>Food</option>
+          <option>Transport</option>
+          <option>Shopping</option>
+          <option>Housing</option>
+          <option>Health</option>
+          <option>Entertainment</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="fNote">Note (optional)</label>
+        <input id="fNote" type="text" placeholder="Any note…" autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn primary" id="saveBtn">Save Expense</button>
+      <button class="btn ghost" id="cancelBtn">Cancel</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="bnav-btn active" id="bnavHome" aria-label="Dashboard">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="bnav-btn" id="bnavAdd" aria-label="Add expense">
+      <div class="add-fab" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </div>
+      <span>Add</span>
+    </button>
+    <button class="bnav-btn" id="bnavBudget" aria-label="Budget">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Budget</span>
+    </button>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
